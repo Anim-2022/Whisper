@@ -106,3 +106,33 @@ def test_validators_module_has_no_gui_dependency():
     assert "customtkinter" not in (mod.__doc__ or "").lower() or True
     src = __import__("inspect").getsource(mod)
     assert "import customtkinter" not in src
+
+
+# --- real decoding ---------------------------------------------------------
+def test_decode_reads_a_real_wav_file(tmp_path):
+    """Exercise the actual PyAV path, not just the file discovery around it.
+
+    Every other test here stops short of decoding, which is how a PyAV release
+    that broke faster-whisper's ``av.open`` call (PyAV 19 dropped
+    ``metadata_errors``) passed CI while every transcription failed.
+    """
+    pytest.importorskip("faster_whisper")
+    import wave
+
+    from whisper_engine.audio import SAMPLE_RATE, decode
+
+    rate = 44100  # deliberately not 16 kHz, so resampling is exercised too
+    t = np.arange(rate // 2) / rate
+    pcm = (0.5 * np.sin(2 * np.pi * 440 * t) * 32767).astype("<i2")
+    path = tmp_path / "tone.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(pcm.tobytes())
+
+    samples, gain = decode(path)
+    assert samples.dtype == np.float32
+    assert abs(len(samples) - SAMPLE_RATE // 2) <= SAMPLE_RATE // 100
+    assert gain == 1.0
+    assert 0.3 < float(np.max(np.abs(samples))) <= 1.0

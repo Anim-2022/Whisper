@@ -8,6 +8,17 @@
 # huggingface_hub and tqdm.
 faster-whisper>=1.2,<2.0
 
+# PyAV 19 removed av.open(metadata_errors=...), which faster-whisper 1.2.1 still
+# passes, so every file fails to decode with a TypeError. Fixed upstream in
+# SYSTRAN/faster-whisper#1495 but not yet released; lift this cap once a
+# faster-whisper release newer than 1.2.1 is required above.
+av>=11,<19
+
+# 4.8.5 keeps attention softmax in FP32, fixing FP16 precision loss and
+# overflow in CUDA attention — this app runs float16. flash_attention is not an
+# option on Windows: the PyPI wheel is built without it (see OPTIMIZATIONS.md).
+ctranslate2>=4.9.2,<5.0
+
 numpy>=2.0,<3.0
 
 # GUI

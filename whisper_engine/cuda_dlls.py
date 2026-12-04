@@ -21,7 +21,7 @@ Two mechanisms are needed, and using only one is the classic failure mode:
   "Library cublas64_12.dll is not found or cannot be loaded".
 
 Search order is deliberate. The nvidia pip wheels come first because the
-CTranslate2 4.8.x Windows build targets CUDA 12.8 / cuDNN 9.10; the DLLs bundled
+CTranslate2 4.8.x-4.9.x Windows build targets CUDA 12.8 / cuDNN 9.10; the DLLs bundled
 with torch are older (CUDA 12.4 / cuDNN 9.1) and are only a last resort.
 
 Mixing cuDNN versions is worse than having none: cuDNN 9 loads its sublibraries
